@@ -13,8 +13,8 @@
 ## Product and inventory ownership
 
 - Product schema and field validation live in `backend/app/models.py`. `Product` has `id`, `name`, `category`, `price`, `stock_quantity`, and `active`; price must be greater than zero and stock cannot be negative.
-- The in-memory catalogue and product query behavior live in `backend/app/services/product_service.py`. It currently supports active-product listing, case-insensitive name search, lookup by ID, and active-product low-stock filtering (`stock_quantity <= threshold`).
-- FastAPI routes and CORS configuration live in `backend/app/main.py`. There are currently no create, update, delete, or stock-adjustment APIs; do not imply that the catalogue persists changes.
+- The in-memory catalogue and product behavior live in `backend/app/services/product_service.py`. It supports active-product listing, case-insensitive name search, lookup by ID, active-product low-stock filtering (`stock_quantity <= threshold`), and in-memory stock updates.
+- FastAPI routes and CORS configuration live in `backend/app/main.py`. `PUT /api/products/{product_id}/stock` updates an existing product's stock quantity; there are no create, general update, or delete APIs. Catalogue changes are not persisted across backend process restarts.
 - The product table, search, and low-stock view live in `frontend/src/App.jsx`. The frontend request helpers live in `frontend/src/api.js`.
 - Backend behavior and CORS are covered by `backend/tests/test_products.py`.
 
@@ -26,6 +26,7 @@
   - `GET /api/products?search=...` lists active products; `search` is optional and filters by name.
   - `GET /api/products/low-stock?threshold=...` lists active products at or below the threshold; the default is 5 and values below 0 are rejected.
   - `GET /api/products/{product_id}` retrieves a product or returns 404 when it does not exist.
+  - `PUT /api/products/{product_id}/stock` accepts `{"stock_quantity": integer}` and returns the updated product; negative or non-integer quantities are rejected, and unknown products return 404.
 - The frontend currently calls the list/search and low-stock endpoints; it does not call the health or product-detail endpoint.
 - `frontend/src/api.js` currently uses `http://127.0.0.1:8001`, while the README's documented Uvicorn command defaults to port 8000. Check and keep the frontend API URL, backend launch port, and CORS origins consistent when changing local setup; do not silently broaden CORS.
 
@@ -33,7 +34,7 @@
 
 - Backend dependencies are pinned in `backend/requirements.txt`: FastAPI 0.115.6, Uvicorn 0.34.0, pytest 8.3.4, and httpx 0.28.1. The tests use FastAPI's `TestClient` with pytest.
 - Frontend dependencies are pinned in `frontend/package.json`: React and React DOM 18.3.1, Vite 6.0.7, and `@vitejs/plugin-react` 4.3.4.
-- There is no frontend test runner configured currently. Use the production build as the existing frontend validation check, and add tests/tooling only when required by the change.
+- Frontend tests use Node's built-in test runner through `npm test` in `frontend/package.json`; use `npm run build` as the production build check. Avoid adding test dependencies unless the change requires them.
 
 ## Change and safety expectations
 

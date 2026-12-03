@@ -21,6 +21,15 @@ def get_product(product_id: int) -> Product | None:
     return next((product for product in _PRODUCTS if product.id == product_id), None)
 
 
+def update_product_stock(product_id: int, stock_quantity: int) -> Product | None:
+    product = get_product(product_id)
+    if product is None:
+        return None
+
+    product.stock_quantity = stock_quantity
+    return product
+
+
 def list_low_stock_products(threshold: int = 5) -> list[Product]:
     return [
         product

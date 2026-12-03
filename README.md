@@ -56,11 +56,25 @@ cd backend
 pytest
 ```
 
+For the product scenario matrix, frontend tests, latest recorded results, and failure-handling process, see [TESTING.md](./TESTING.md). Run frontend checks with `npm test` and `npm run build` from `frontend`.
+
 ## Current functionality
 - List products
 - View a product by ID
 - Search products by name
 - View low-stock products
+- Update an existing product's stock quantity
+- Open the standalone calculator at `/calculator`
+
+## Update product stock
+
+The application accepts stock updates at `PUT /api/products/{product_id}/stock` with a JSON body such as:
+
+```json
+{"stock_quantity": 8}
+```
+
+The response contains the updated product. Stock quantities must be whole numbers greater than or equal to zero; invalid quantities return `422`, and a product that does not exist returns `404`. The catalogue is in memory, so changes are visible immediately while the backend process is running but are not retained after that process restarts.
 
 ## Case-study extension
 The development team wants AI-assisted changes to follow consistent repository conventions, project-specific expectations, quality practices, and safe-change boundaries. Use this repository to inspect the existing application and establish a consistent approach before asking the coding assistant to implement a new feature.
