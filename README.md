@@ -76,6 +76,55 @@ The application accepts stock updates at `PUT /api/products/{product_id}/stock` 
 
 The response contains the updated product. Stock quantities must be whole numbers greater than or equal to zero; invalid quantities return `422`, and a product that does not exist returns `404`. The catalogue is in memory, so changes are visible immediately while the backend process is running but are not retained after that process restarts.
 
+## Local RAG vector database
+
+The backend includes a persistent local Chroma vector database for document ingestion and similarity search. It stores data under `backend/data/chroma` by default (ignored by Git). Override the location with `CHROMA_PERSIST_DIRECTORY`.
+
+Chroma's default local embedding model is downloaded the first time documents are ingested or queried, so the first vector operation requires network access. The database and embeddings run locally after setup; no Azure account or LLM key is required. Each submitted record is embedded as one vector, so split long source documents into passage-sized records before ingestion. Search returns matching records and cosine distances; it does not generate an LLM answer.
+
+Set a development-only ingestion key before starting the backend:
+
+```powershell
+$env:RAG_INGEST_API_KEY = "replace-with-a-local-development-key"
+cd backend
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Ingest or update documents using `POST /api/rag/documents`. The ingestion endpoint requires the configured `X-RAG-Ingest-Key` header. Re-ingesting the same document ID replaces its content and metadata.
+
+```powershell
+$headers = @{ "X-RAG-Ingest-Key" = $env:RAG_INGEST_API_KEY }
+$documents = @{
+    documents = @(
+        @{
+            id = "returns-policy-v1"
+            text = "Unopened products may be returned within the period specified on the receipt."
+            metadata = @{ source = "store-policy"; section = "Returns" }
+        }
+    )
+}
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/rag/documents" `
+    -Method Post `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body ($documents | ConvertTo-Json -Depth 5)
+```
+
+Search indexed chunks using `POST /api/rag/query`:
+
+```powershell
+$query = @{ query = "What is the returns policy?"; top_k = 3 }
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/rag/query" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body ($query | ConvertTo-Json)
+```
+
+The query endpoint returns document IDs, text, metadata, and distance scores. The current endpoints are a local-development prototype: do not expose them publicly. Before deployment, replace the shared ingestion key with proper authentication/authorization and add source-level access controls. Live product price and stock should continue to come from the product API, not this vector index.
+
 ## Case-study extension
 The development team wants AI-assisted changes to follow consistent repository conventions, project-specific expectations, quality practices, and safe-change boundaries. Use this repository to inspect the existing application and establish a consistent approach before asking the coding assistant to implement a new feature.
 
