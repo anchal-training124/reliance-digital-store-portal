@@ -1,6 +1,6 @@
 ---
 name: product-inventory-testing
-description: Plan, execute, troubleshoot, and track product/inventory tests, including regression coverage and status reporting. Use when validating product APIs, inventory changes, or a release.
+description: Plan, execute, troubleshoot, and track product/inventory tests, including regression coverage and status reporting.
 ---
 
 # Product and Inventory Testing
