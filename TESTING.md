@@ -72,4 +72,4 @@ Playwright MCP execution was performed on 2026-12-04 against the local frontend 
 
 ## Failure handling
 
-When a case fails, record the failing test and observed result, make the smallest in-scope correction, rerun the affected test, and then rerun the complete relevant suite before marking the case PASS. Keep failed or not-yet-run cases explicitly marked rather than treating them as passed.
+When a case fails, record the failing test and observed result, investigate the cause, make the smallest in-scope correction, rerun the affected test, and then rerun the complete relevant suite before marking the case PASS. Keep failed or not-yet-run cases explicitly marked rather than treating them as passed.
