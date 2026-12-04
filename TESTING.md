@@ -59,7 +59,7 @@ Date: 2026-12-04
 
 | Check | Command | Result |
 |---|---|---|
-| Backend API suite | `\.venv\Scripts\python.exe -m pytest -v` (from `backend`) | PASS — 22 passed, 0 failed; 1 dependency deprecation warning |
+| Backend API suite | ` .\.venv\Scripts\python.exe -m pytest -v` (from `backend`) | PASS — 22 passed, 0 failed; 1 dependency deprecation warning |
 | Frontend unit tests | `npm test` (from `frontend`) | PASS — 5 passed, 0 failed, 0 skipped |
 | Frontend production build | `npm run build` (from `frontend`) | PASS |
 | Playwright MCP E2E | MCP browser navigate/snapshot/fill/click/console workflows against `http://127.0.0.1:5180`; UI-01 through UI-11 | PASS — 11 passed, 0 failed, 0 skipped |
@@ -72,4 +72,4 @@ Playwright MCP execution was performed on 2026-12-04 against the local frontend 
 
 ## Failure handling
 
-When a case fails, record the failing test and observed result, investigate the cause, make a focused correction, rerun the affected test, and then rerun the complete relevant suite before marking the case PASS. Keep failed or not-yet-run cases explicitly marked rather than treating them as passed.
+When a case fails, record the failing test and observed result, investigate the cause, make the smallest in-scope correction, rerun the affected test, and then rerun the complete relevant suite before marking the case PASS. Keep failed or not-yet-run cases explicitly marked rather than treating them as passed.
