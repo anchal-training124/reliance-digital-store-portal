@@ -35,19 +35,40 @@ npm run build
 | Stock update | Negative, fractional, float, string, boolean, and null quantities are rejected (6 input cases). | `test_update_product_stock_rejects_invalid_quantities` | PASS |
 | Stock update | Updating an unknown product returns 404. | `test_update_product_stock_returns_404_for_missing_product` | PASS |
 
+## Playwright MCP end-to-end scenarios
+
+Run these browser scenarios against a local frontend and backend using Playwright MCP. Use a fresh local backend process for stock-mutation scenarios; stock updates modify only the in-memory catalogue for that process. Do not run mutation scenarios against production or shared data.
+
+| ID | Scenario | Steps and expected result | Latest status |
+|---|---|---|---|
+| UI-01 | Initial product catalogue | Open the store page; loading state clears and the active seeded products appear in the table. | PASS — 2026-12-04 |
+| UI-02 | Product search | Search with mixed case and surrounding whitespace for a known product; matching product remains visible. | PASS — 2026-12-04 |
+| UI-03 | No search results | Search for a name with no match; the no-products empty state appears without an error. | PASS — 2026-12-04 |
+| UI-04 | Low-stock view and threshold boundary | Select Low stock; products at or below the threshold appear. Set threshold to zero; only zero-stock products appear. | PASS — 2026-12-04 |
+| UI-05 | Update stock from the table | Set a product's stock to zero and save; the updated quantity is visible, and the product is included in the zero-threshold low-stock view. | PASS — 2026-12-04 |
+| UI-06 | Reject invalid stock input | Enter a negative or fractional stock quantity and save; a validation message appears and no successful update is shown. | PASS — 2026-12-04 |
+| UI-07 | Reject invalid low-stock threshold | Enter a negative, fractional, or empty threshold; the validation alert appears instead of successful low-stock results. | PASS — 2026-12-04 |
+| UI-08 | Backend unavailable | With the local frontend open and the backend unavailable, verify that the product-load error is visibly announced. Do not stop a backend process not started for the test. | PASS — 2026-12-04 |
+| UI-09 | Calculator arithmetic | Open Calculator, enter 8 + 3 =, and verify the display shows 11. | PASS — 2026-12-04 |
+| UI-10 | Calculator division by zero | Enter 8 ÷ 0 =; verify the error display and explanatory alert appear. | PASS — 2026-12-04 |
+| UI-11 | Calculator navigation | Open Calculator from the store page and use its back link; verify the store page returns. | PASS — 2026-12-04 |
+
 ## Latest execution
 
-Date: 2026-12-03
+Date: 2026-12-04
 
 | Check | Command | Result |
 |---|---|---|
-| Backend API suite | `\.venv\Scripts\python.exe -m pytest -v` (from `backend`) | PASS — 22 passed, 0 failed |
-| Frontend unit tests | `npm test` (from `frontend`) | PASS — 5 passed, 0 failed |
+| Backend API suite | `\.venv\Scripts\python.exe -m pytest -v` (from `backend`) | PASS — 22 passed, 0 failed; 1 dependency deprecation warning |
+| Frontend unit tests | `npm test` (from `frontend`) | PASS — 5 passed, 0 failed, 0 skipped |
 | Frontend production build | `npm run build` (from `frontend`) | PASS |
+| Playwright MCP E2E | MCP browser navigate/snapshot/fill/click/console workflows against `http://127.0.0.1:5180`; UI-01 through UI-11 | PASS — 11 passed, 0 failed, 0 skipped |
 
-Failed scenarios: none. Pending scenarios: none. Skipped scenarios: none.
+Failed scenarios: none. Pending scenarios: none. Blocked scenarios: none. Skipped scenarios: none.
 
 Pytest emitted one dependency deprecation warning from Starlette about `anyio.abc.BlockingPortal`; it did not fail a test.
+
+Playwright MCP execution was performed on 2026-12-04 against the local frontend at `http://127.0.0.1:5180` and local backend at `http://127.0.0.1:8001`. The browser navigated, captured accessibility snapshots, filled inputs, clicked controls, and verified visible outcomes for UI-01 through UI-11. UI-05 mutated the seeded in-memory stock for Wireless Headphones to `0`; the backend process was subsequently stopped, so the mutation was not persisted. UI-08 stopped the backend process started for this run, reloaded the frontend, and observed the visible `Failed to fetch` product-load alert. Material console warnings included a missing `/favicon.ico` 404 and expected `ERR_CONNECTION_REFUSED` messages after the backend was stopped. Neither indicates a product-calculation or navigation defect.
 
 ## Failure handling
 
