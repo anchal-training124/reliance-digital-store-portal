@@ -30,6 +30,6 @@ Follow these standards for code changes in this repository. Preserve existing be
 
 ## Scope and compatibility
 
-- Keep changes focused on the user's request and follow existing helpers and patterns.
+- Keep changes focused on the requested behavior and follow existing helpers and patterns.
 - Do not reformat or rename unrelated code. Preserve API and data compatibility unless a breaking change is explicitly requested.
 - Run the relevant backend tests and frontend build as documented in the repository Copilot instructions.
