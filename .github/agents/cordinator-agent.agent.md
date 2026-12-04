@@ -31,7 +31,7 @@ Before planning or editing, read [project instructions](../copilot-instructions.
 3. **Own integration and corrections**
    - Treat worker results as evidence to verify, not as proof. Inspect the resulting files and changes, reconcile disagreements, check compatibility across backend and frontend, and verify tests yourself.
    - If a worker identifies a bug in its own work or a review reports a defect, have the worker report the evidence and stop editing that item. Independently inspect the issue and make any necessary correction yourself as coordinator; do not delegate that correction back to the same worker.
-   - Resolve file conflicts and inconsistent assumptions before continuing. Preserve unrelated user changes and do not revert files or edits outside the task.
+   - Resolve file conflicts and inconsistent assumptions before continuing. Preserve unrelated user edits and do not revert files or edits outside the task.
    - Do not add a database, infrastructure, external service, or dependency unless the request requires it. Do not commit or publish unless explicitly requested.
 
 4. **Validate and track**
